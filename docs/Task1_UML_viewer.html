@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CS213 A3 - Task 1 UML</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #fff; color: #222; }
+  h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 40px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+  section { page-break-inside: avoid; }
+  .mermaid { background: #fff; }
+</style>
+</head>
+<body>
+<h1>CS213 Assignment 3 - Task 1: Framework &amp; X-O UML</h1>
+<section><h2>Figure 1 - Framework classes (namespace bgf)</h2><pre class="mermaid">classDiagram
+direction TB
+
+class PlayerType {
+  &lt;&lt;enumeration&gt;&gt;
+  HUMAN
+  RANDOM
+  AI
+}
+
+class GameStatus {
+  &lt;&lt;enumeration&gt;&gt;
+  IN_PROGRESS
+  WIN
+  LOSE
+  DRAW
+}
+
+class Move~T~ {
+  #int x
+  #int y
+  #T symbol
+  #optional~pair~int,int~~ origin
+  +Move(int x, int y, T symbol)
+  +Move(int x, int y, T symbol, int from_x, int from_y)
+  +Move(int x, int y, T symbol, optional origin)
+  +get_x() int
+  +get_y() int
+  +get_symbol() T
+  +get_origin() optional~pair~int,int~~
+  +get_from_x() optional~int~
+  +get_from_y() optional~int~
+  +has_origin() bool
+}
+
+class Board~T~ {
+  &lt;&lt;abstract&gt;&gt;
+  #int rows
+  #int columns
+  #vector~vector~T~~ board
+  #int n_moves
+  +Board(int rows, int columns, T blank)
+  +update_board(Move~T~ move)* bool
+  +is_win(Player~T~ player)* bool
+  +is_draw(Player~T~ player)* bool
+  +is_lose(Player~T~ player) bool
+  +game_is_over(Player~T~ player) bool
+  +undo_move(Move~T~ move) bool
+  +clone() unique_ptr~Board~T~~
+  +get_valid_moves(T symbol) vector~Move~T~~
+  +get_display_matrix() vector~vector~T~~
+  +get_board_matrix() vector~vector~T~~
+  +get_rows() int
+  +get_columns() int
+  +get_n_moves() int
+  +get_cell(int x, int y) T
+  +in_bounds(int x, int y) bool
+}
+
+class Player~T~ {
+  #string name
+  #T symbol
+  #PlayerType type
+  #const Board~T~ ptr boardPtr
+  +Player(string name, T symbol, PlayerType type)
+  +get_name() string
+  +get_symbol() T
+  +get_type() PlayerType
+  +set_board_ptr(const Board~T~ ptr b) void
+  +get_board_ptr() const Board~T~ ptr
+  +choose_move() optional~Move~T~~
+}
+
+class RandomPlayer~T~ {
+  -mt19937 rng
+  +RandomPlayer(string name, T symbol)
+  +choose_move() optional~Move~T~~
+}
+
+class UI~T~ {
+  &lt;&lt;interface&gt;&gt;
+  +display_message(string message)* void
+  +display_board_matrix(vector~vector~T~~ matrix)* void
+  +setup_players()* array~shared_ptr~Player~T~~,2~
+  +get_human_move(Player~T~ player)* optional~Move~T~~
+}
+
+class ConsoleUI~T~ {
+  &lt;&lt;abstract&gt;&gt;
+  #int cell_width
+  +ConsoleUI(int width)
+  #prompt_player_name(string label) string
+  #prompt_player_type(string label) PlayerType
+  +display_message(string message) void
+  +display_board_matrix(vector~vector~T~~ matrix) void
+}
+
+class GameEngine~T~ {
+  &lt;&lt;final&gt;&gt;
+  -shared_ptr~Board~T~~ boardPtr
+  -array~shared_ptr~Player~T~~,2~ players
+  -shared_ptr~UI~T~~ ui
+  -int current_turn
+  -GameStatus status
+  -string status_message
+  +GameEngine(shared_ptr~Board~T~~ b, array p, shared_ptr~UI~T~~ u)
+  +get_board() Board~T~
+  +get_current_player() Player~T~
+  +get_status() GameStatus
+  +get_status_message() string
+  +submit_move(Move~T~ move) bool
+  +step_ai() bool
+  +run() void
+}
+
+Player &lt;|-- RandomPlayer
+UI &lt;|.. ConsoleUI
+
+GameEngine &quot;1&quot; o-- &quot;1&quot; Board : boardPtr
+GameEngine &quot;1&quot; o-- &quot;2&quot; Player : players
+GameEngine &quot;1&quot; o-- &quot;0..1&quot; UI : ui (nullptr in GUI)
+Player &quot;2&quot; --&gt; &quot;1&quot; Board : boardPtr (read-only, non-owning)
+
+GameEngine --&gt; GameStatus : status
+Player --&gt; PlayerType : type
+GameEngine ..&gt; Move : submits
+Board ..&gt; Move : applies / generates
+UI ..&gt; Move : creates (human input)
+UI ..&gt; Player : creates (setup_players)
+Player ..&gt; Move : creates (choose_move)
+</pre></section>
+<section><h2>Figure 2 - X-O game extending the framework</h2><pre class="mermaid">classDiagram
+direction TB
+
+class Board~T~ {
+  &lt;&lt;abstract&gt;&gt;
+  +update_board(Move~T~ move)* bool
+  +is_win(Player~T~ player)* bool
+  +is_draw(Player~T~ player)* bool
+  +undo_move(Move~T~ move) bool
+  +clone() unique_ptr~Board~T~~
+  +get_valid_moves(T symbol) vector~Move~T~~
+}
+
+class Player~T~ {
+  +choose_move() optional~Move~T~~
+}
+
+class RandomPlayer~T~ {
+  +choose_move() optional~Move~T~~
+}
+
+class ConsoleUI~T~ {
+  &lt;&lt;abstract&gt;&gt;
+  #prompt_player_name(string label) string
+  #prompt_player_type(string label) PlayerType
+  +display_board_matrix(vector~vector~T~~ matrix) void
+  +display_message(string message) void
+}
+
+class GameEngine~T~ {
+  &lt;&lt;final&gt;&gt;
+  +submit_move(Move~T~ move) bool
+  +step_ai() bool
+  +run() void
+}
+
+class XOBoard {
+  -char BLANK$
+  +XOBoard()
+  +update_board(Move~char~ move) bool
+  +undo_move(Move~char~ move) bool
+  +is_win(Player~char~ player) bool
+  +is_draw(Player~char~ player) bool
+  +clone() unique_ptr~Board~char~~
+  +get_valid_moves(char symbol) vector~Move~char~~
+}
+
+class XOMinimaxPlayer {
+  +XOMinimaxPlayer(string name, char symbol)
+  +choose_move() optional~Move~char~~
+  -opponent_symbol() char
+  -minimax(Board~char~ sim_board, int depth, bool is_maximizing) int
+}
+
+class XOConsoleUI {
+  +XOConsoleUI()
+  +setup_players() array~shared_ptr~Player~char~~,2~
+  +get_human_move(Player~char~ player) optional~Move~char~~
+}
+
+class main_cpp {
+  &lt;&lt;module&gt;&gt;
+  +play_xo() void
+  +main() int
+}
+
+class XO_Windows_cpp {
+  &lt;&lt;module&gt;&gt;
+  -HWND 3x3 g_cells
+  -HWND g_statusText
+  -HFONT g_bigFont
+  -unique_ptr~GameEngine~char~~ g_game
+  +UpdateScreen(HWND hwnd) void
+  +StartGame(HWND hwnd, bool vsAI) void
+  +WindowProc(HWND, UINT, WPARAM, LPARAM) LRESULT
+  +WinMain(HINSTANCE, HINSTANCE, LPSTR, int) int
+}
+
+Board &lt;|-- XOBoard : T = char
+Player &lt;|-- RandomPlayer
+Player &lt;|-- XOMinimaxPlayer : T = char
+ConsoleUI &lt;|-- XOConsoleUI : T = char
+
+XOMinimaxPlayer ..&gt; Board : clone() then simulate
+XOConsoleUI ..&gt; XOMinimaxPlayer : creates
+XOConsoleUI ..&gt; RandomPlayer : creates
+XOConsoleUI ..&gt; Player : creates (human)
+
+main_cpp ..&gt; XOConsoleUI : creates
+main_cpp ..&gt; XOBoard : creates
+main_cpp ..&gt; GameEngine : creates, run()
+
+XO_Windows_cpp *-- GameEngine : g_game
+XO_Windows_cpp ..&gt; XOBoard : creates
+XO_Windows_cpp ..&gt; XOMinimaxPlayer : creates
+XO_Windows_cpp ..&gt; Player : creates (human)
+</pre></section>
+<section><h2>Figure 3 - Console version: GameEngine::run()</h2><pre class="mermaid">sequenceDiagram
+  actor User
+  participant Main as main.cpp
+  participant UI as XOConsoleUI
+  participant Engine as GameEngine
+  participant P as Active Player
+  participant Board as XOBoard
+
+  User-&gt;&gt;Main: choose &quot;1. Classic X-O&quot;
+  Main-&gt;&gt;UI: make_shared XOConsoleUI()
+  Main-&gt;&gt;Board: make_shared XOBoard()
+  Main-&gt;&gt;UI: setup_players()
+  UI-&gt;&gt;User: ask name and type (Human / Random / Smart AI)
+  UI--&gt;&gt;Main: 2 players (Player, RandomPlayer or XOMinimaxPlayer)
+  Main-&gt;&gt;Engine: GameEngine(board, players, ui)
+  Engine-&gt;&gt;P: set_board_ptr(board) for both players
+  Main-&gt;&gt;Engine: run()
+  loop while status == IN_PROGRESS
+    alt active player type is HUMAN
+      Engine-&gt;&gt;UI: get_human_move(active)
+      UI-&gt;&gt;User: &quot;enter x and y (0 to 2)&quot;
+      UI--&gt;&gt;Engine: Move(x, y, symbol)
+    else RANDOM or AI
+      Engine-&gt;&gt;P: choose_move()
+      P-&gt;&gt;Board: get_valid_moves() / clone()
+      P--&gt;&gt;Engine: Move
+    end
+    Note over Engine,Board: submit_move(move)
+    Engine-&gt;&gt;Board: update_board(move)
+    alt rejected (cell taken or out of range)
+      Engine-&gt;&gt;UI: display_message(&quot;Invalid move. Try again.&quot;)
+    else accepted
+      Engine-&gt;&gt;Board: is_win / is_lose / is_draw (active player)
+      Engine-&gt;&gt;Engine: set status, or switch current_turn
+    end
+    Engine-&gt;&gt;Board: get_display_matrix()
+    Engine-&gt;&gt;UI: display_board_matrix(matrix)
+  end
+  Engine-&gt;&gt;UI: display_message(status_message)
+</pre></section>
+<section><h2>Figure 4 - Windows GUI version: submit_move() + step_ai()</h2><pre class="mermaid">sequenceDiagram
+  actor User
+  participant Win as WindowProc (XO-Windows.cpp)
+  participant Engine as GameEngine
+  participant AI as XOMinimaxPlayer
+  participant Board as XOBoard
+
+  Note over Win,Engine: StartGame() builds XOBoard, a human Player and XOMinimaxPlayer,&lt;br/&gt;then GameEngine(board, {p1, p2}, nullptr). No UI object is used.
+  User-&gt;&gt;Win: click a cell button (id 100..108)
+  Win-&gt;&gt;Engine: get_current_player().get_symbol()
+  Win-&gt;&gt;Engine: submit_move(Move(row, col, sym))
+  Engine-&gt;&gt;Board: update_board, then is_win / is_lose / is_draw
+  Engine--&gt;&gt;Win: true (move accepted)
+  Win-&gt;&gt;Engine: step_ai()
+  alt current player is not HUMAN
+    Engine-&gt;&gt;AI: choose_move()
+    AI-&gt;&gt;Board: clone(), then update_board / undo_move (minimax)
+    AI--&gt;&gt;Engine: best Move
+    Engine-&gt;&gt;Engine: submit_move(best Move)
+  else HUMAN (2-player mode)
+    Engine--&gt;&gt;Win: false (nothing to do)
+  end
+  Win-&gt;&gt;Engine: get_board().get_display_matrix(), get_status()
+  Win-&gt;&gt;User: update the 9 button labels and the status text
+</pre></section>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'default', class: { hideEmptyMembersBox: true } });
+</script>
+</body>
+</html>
