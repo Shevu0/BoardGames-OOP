@@ -13,6 +13,7 @@
                 "${workspaceFolder}\\main.cpp",
                 "${workspaceFolder}\\XO_Game.cpp",
                 "${workspaceFolder}\\Numerical_Game.cpp",
+                "${workspaceFolder}\\Memory_Game.cpp",
                 "-o",
                 "${workspaceFolder}\\main.exe"
             ],

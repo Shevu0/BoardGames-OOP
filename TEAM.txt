@@ -1,24 +1,23 @@
-// File with team details and who did which part of the code
-SECTION:       S05
 
-ZIP_FILE:      CS213_A2_Part2_S05_ID1_ID2_ID3_ID4.zip
+SECTION:       S7-S8
 
-ID1:           20250001
-NAME1:         Full Name
-FILES1:        Memory.h, Memory.cpp
+ZIP_FILE:      CS213_A3_Part1_S7-S8_Sara_20250061_20250148_20250371_20250707.zip
 
-ID2:           20250002
-NAME2:         Full Name
-FILES2:        CPU.h, CPU.cpp
+ID1:           20250061
+NAME1:         Ahmed mohamed kamel
+FILES1:        Memory XO
 
-ID3:           20250003
-NAME3:         Full Name
-FILES3:        Machine.h, Machine.cpp
+ID2:           20250148
+NAME2:         Gannat mowaad mohamed
+FILES2:        Numerical tic tac toe
 
-ID4:           20250004
-NAME4:         Full Name
-FILES4:        A2-S05-IDs.cpp
+ID3:           20250371
+NAME3:         Abdelrahman mohamed samir
+FILES3:        Numerical tic tac toe
 
-GITHUB:        https://github.com/...
-VIDEO_DESIGN:  https://youtube.com/...
-VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
+ID4:           20250707
+NAME4:         Nagham Mohamed Abdelfattah
+FILES4:        Memory XO
+
+GITHUB:       https://github.com/Shevu0/BoardGames-OOP.git
+
