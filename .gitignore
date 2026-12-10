@@ -12,3 +12,6 @@ Debug/
 Release/
 x64/
 x86/
+
+# build log from run_game.bat
+build_log.txt
