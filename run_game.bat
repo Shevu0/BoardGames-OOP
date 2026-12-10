@@ -2,7 +2,10 @@
 REM Builds all games (C++17) and runs the menu.
 REM Uses g++ if installed, otherwise the Visual Studio 2022 compiler (cl).
 cd /d "%~dp0"
-set SRC=main.cpp XO_Game.cpp Numerical_Game.cpp Memory_Game.cpp SUS_Game.cpp Misere_Game.cpp Diamond_Game.cpp
+setlocal EnableDelayedExpansion
+REM Collect every .cpp file except the Windows GUI one (it has its own WinMain)
+set SRC=
+for %%f in (*.cpp) do if /i not "%%f"=="XO-Windows.cpp" set SRC=!SRC! %%f
 set LOG=%TEMP%\bg_build_log.txt
 set PATH=C:\msys64\mingw64\bin;C:\msys64\ucrt64\bin;%PATH%
 echo Building the games, please wait...
