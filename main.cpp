@@ -3,6 +3,8 @@
 #include "Numerical_Game.h"
 #include "Memory_Game.h"
 #include "SUS_Game.h"
+#include "Misere_Game.h"
+#include "Diamond_Game.h"
 #include <iostream>
 
 void play_xo() {
@@ -49,6 +51,24 @@ void play_sus() {
     std::cout << players[1]->get_name() << " (U): " << board->get_score('U') << " points\n";
 }
 
+void play_misere() {
+    std::shared_ptr<MisereConsoleUI> ui = std::make_shared<MisereConsoleUI>();
+    std::shared_ptr<MisereBoard> board = std::make_shared<MisereBoard>();
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_diamond() {
+    std::shared_ptr<DiamondConsoleUI> ui = std::make_shared<DiamondConsoleUI>();
+    std::shared_ptr<DiamondBoard> board = std::make_shared<DiamondBoard>();
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -58,6 +78,8 @@ int main() {
             << "2. Numerical Tic-Tac-Toe\n"
             << "3. Memory Tic-Tac-Toe\n"
             << "4. SUS\n"
+            << "5. Misere Tic-Tac-Toe\n"
+            << "6. Diamond Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -82,6 +104,12 @@ int main() {
             break;
         case 4:
             play_sus();
+            break;
+        case 5:
+            play_misere();
+            break;
+        case 6:
+            play_diamond();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";

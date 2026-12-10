@@ -15,6 +15,8 @@
                 "${workspaceFolder}\\Numerical_Game.cpp",
                 "${workspaceFolder}\\Memory_Game.cpp",
                 "${workspaceFolder}\\SUS_Game.cpp",
+                "${workspaceFolder}\\Misere_Game.cpp",
+                "${workspaceFolder}\\Diamond_Game.cpp",
                 "-o",
                 "${workspaceFolder}\\main.exe"
             ],
