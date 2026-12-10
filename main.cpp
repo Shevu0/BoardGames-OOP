@@ -2,6 +2,7 @@
 #include "XO_Game.h"
 #include "Numerical_Game.h"
 #include "Memory_Game.h"
+#include "SUS_Game.h"
 #include <iostream>
 
 void play_xo() {
@@ -35,6 +36,19 @@ void play_memory() {
     ui->display_board_matrix(board->get_board_matrix());
 }
 
+void play_sus() {
+    std::shared_ptr<SUSConsoleUI> ui = std::make_shared<SUSConsoleUI>();
+    std::shared_ptr<SUSBoard> board = std::make_shared<SUSBoard>();
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+
+    // Game over: show the points of each player
+    std::cout << players[0]->get_name() << " (S): " << board->get_score('S') << " points\n";
+    std::cout << players[1]->get_name() << " (U): " << board->get_score('U') << " points\n";
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -43,6 +57,7 @@ int main() {
             << "1. Classic X-O (3x3)\n"
             << "2. Numerical Tic-Tac-Toe\n"
             << "3. Memory Tic-Tac-Toe\n"
+            << "4. SUS\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -64,6 +79,9 @@ int main() {
             break;
         case 3:
             play_memory();
+            break;
+        case 4:
+            play_sus();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
