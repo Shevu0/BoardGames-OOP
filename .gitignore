@@ -1,0 +1,14 @@
+# Build outputs (the assignment says: no exe or object files)
+*.exe
+*.o
+*.obj
+*.out
+*.pdb
+*.ilk
+
+# Visual Studio build folders
+.vs/
+Debug/
+Release/
+x64/
+x86/
