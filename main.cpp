@@ -6,6 +6,7 @@
 #include "Misere_Game.h"
 #include "Diamond_Game.h"
 #include "FourInARow_Game.h"
+#include "FourByFour_Game.h"
 #include <iostream>
 
 void play_xo() {
@@ -79,6 +80,15 @@ void play_four_in_a_row() {
     game.run();
 }
 
+void play_four_by_four() {
+    std::shared_ptr<FourByFourConsoleUI> ui = std::make_shared<FourByFourConsoleUI>();
+    std::shared_ptr<FourByFourBoard> board = std::make_shared<FourByFourBoard>();
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -91,6 +101,7 @@ int main() {
             << "5. Misere Tic-Tac-Toe\n"
             << "6. Diamond Tic-Tac-Toe\n"
             << "7. Four-in-a-row\n"
+            << "8. 4x4 Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -124,6 +135,9 @@ int main() {
             break;
         case 7:
             play_four_in_a_row();
+            break;
+        case 8:
+            play_four_by_four();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
