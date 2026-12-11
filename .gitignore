@@ -5,6 +5,7 @@
 *.out
 *.pdb
 *.ilk
+*.txt
 
 # Visual Studio build folders
 .vs/
