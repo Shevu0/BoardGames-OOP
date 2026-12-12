@@ -7,6 +7,7 @@
 #include "Diamond_Game.h"
 #include "FourInARow_Game.h"
 #include "FourByFour_Game.h"
+#include "Pyramid_Game.h"
 #include <iostream>
 
 void play_xo() {
@@ -89,6 +90,15 @@ void play_four_by_four() {
     game.run();
 }
 
+void play_pyramid() {
+    std::shared_ptr<PyramidConsoleUI> ui = std::make_shared<PyramidConsoleUI>();
+    std::shared_ptr<PyramidBoard> board = std::make_shared<PyramidBoard>();
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -102,6 +112,7 @@ int main() {
             << "6. Diamond Tic-Tac-Toe\n"
             << "7. Four-in-a-row\n"
             << "8. 4x4 Tic-Tac-Toe\n"
+            << "9. Pyramid Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -138,6 +149,9 @@ int main() {
             break;
         case 8:
             play_four_by_four();
+            break;
+        case 9:
+            play_pyramid();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
