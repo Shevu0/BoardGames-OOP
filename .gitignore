@@ -6,6 +6,7 @@
 *.pdb
 *.ilk
 *.txt
+!CMakeLists.txt
 
 # Visual Studio build folders
 .vs/
@@ -16,3 +17,6 @@ x86/
 
 # build log from run_game.bat
 build_log.txt
+
+# Qt / CMake build folder
+build/

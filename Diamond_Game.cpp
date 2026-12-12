@@ -145,34 +145,3 @@ std::optional<bgf::Move<char>> DiamondMinimaxPlayer::choose_move() {
     }
     return bestMove;
 }
-
-// =========================== DiamondConsoleUI ===========================
-
-DiamondConsoleUI::DiamondConsoleUI() : bgf::ConsoleUI<char>(3) {}
-
-std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_players() {
-    display_message("Diamond Tic-Tac-Toe: make a line of 3 AND a line of 4 in different directions.");
-    display_message("Cells marked # are outside the diamond and cannot be used.");
-
-    auto make = [this](const std::string& label, char sym) -> std::shared_ptr<bgf::Player<char>> {
-        std::string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
-        if (type == bgf::PlayerType::RANDOM) return std::make_shared<bgf::RandomPlayer<char>>(name, sym);
-        if (type == bgf::PlayerType::AI)     return std::make_shared<DiamondMinimaxPlayer>(name, sym);
-        return std::make_shared<bgf::Player<char>>(name, sym, bgf::PlayerType::HUMAN);
-    };
-    return { make("Player X", 'X'), make("Player O", 'O') };
-}
-
-std::optional<bgf::Move<char>> DiamondConsoleUI::get_human_move(const bgf::Player<char>& player) {
-    int x, y;
-    std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
-              << "), enter row and column (0 to 4): ";
-    while (!(std::cin >> x >> y) || x < 0 || x > 4 || y < 0 || y > 4) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Enter two numbers between 0 and 4: ";
-    }
-    // if the cell is '#' or taken, the engine says "Invalid move" and asks again
-    return bgf::Move<char>(x, y, player.get_symbol());
-}
