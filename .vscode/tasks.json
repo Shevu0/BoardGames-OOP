@@ -19,6 +19,7 @@
                 "${workspaceFolder}\\Diamond_Game.cpp",
                 "${workspaceFolder}\\FourInARow_Game.cpp",
                 "${workspaceFolder}\\FourByFour_Game.cpp",
+                "${workspaceFolder}\\Pyramid_Game.cpp",
                 "-o",
                 "${workspaceFolder}\\main.exe"
             ],
