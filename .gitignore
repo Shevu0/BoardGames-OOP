@@ -7,6 +7,11 @@
 *.ilk
 *.txt
 !CMakeLists.txt
+!dic.txt
+!TEAM.txt
+*.idb
+*.exp
+*.lib
 
 # Visual Studio build folders
 .vs/
@@ -20,3 +25,10 @@ build_log.txt
 
 # Qt / CMake build folder
 build/
+
+# Qt Creator / IDE user files
+*.user
+CMakeLists.txt.user*
+.qtcreator/
+build-*/
+cmake-build-*/
