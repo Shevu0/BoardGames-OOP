@@ -6,7 +6,6 @@
 *.pdb
 *.ilk
 *.txt
-!CMakeLists.txt
 !dic.txt
 !TEAM.txt
 *.idb
@@ -20,15 +19,8 @@ Release/
 x64/
 x86/
 
-# build log from run_game.bat
+# build log from run_game.bat / run_gui.bat
 build_log.txt
 
-# Qt / CMake build folder
-build/
-
-# Qt Creator / IDE user files
+# IDE user files
 *.user
-CMakeLists.txt.user*
-.qtcreator/
-build-*/
-cmake-build-*/

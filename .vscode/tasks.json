@@ -1,15 +1,33 @@
 {
     "tasks": [
         {
-            "type": "shell",
-            "label": "Build GUI (Qt)",
-            "command": "${workspaceFolder}\\build_gui.bat",
+            "type": "cppbuild",
+            "label": "Build Console App",
+            "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-std=c++17",
+                "-g",
+                "-Wall",
+                "-Wextra",
+                "${workspaceFolder}\\main.cpp",
+                "${workspaceFolder}\\XO_Game.cpp",
+                "${workspaceFolder}\\Numerical_Game.cpp",
+                "${workspaceFolder}\\Memory_Game.cpp",
+                "${workspaceFolder}\\SUS_Game.cpp",
+                "${workspaceFolder}\\Misere_Game.cpp",
+                "${workspaceFolder}\\Diamond_Game.cpp",
+                "${workspaceFolder}\\FourInARow_Game.cpp",
+                "${workspaceFolder}\\FourByFour_Game.cpp",
+                "${workspaceFolder}\\Pyramid_Game.cpp",
+                "${workspaceFolder}\\FiveByFive_Game.cpp",
+                "${workspaceFolder}\\Word_Game.cpp",
+                "${workspaceFolder}\\Infinity_Game.cpp",
+                "-o",
+                "${workspaceFolder}\\main.exe"
+            ],
             "options": {
-                "cwd": "${workspaceFolder}",
-                "shell": {
-                    "executable": "cmd.exe",
-                    "args": ["/d", "/c"]
-                }
+                "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
                 "$gcc"
@@ -18,7 +36,44 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "detail": "Builds the Qt GUI with CMake into build\\BoardGames.exe."
+            "detail": "Builds the console game app from main.cpp and game implementation files."
+        },
+        {
+            "type": "cppbuild",
+            "label": "Build Windows GUI",
+            "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-std=c++17",
+                "-g",
+                "-Wall",
+                "-Wextra",
+                "${workspaceFolder}\\Games-Windows.cpp",
+                "${workspaceFolder}\\XO_Game.cpp",
+                "${workspaceFolder}\\Numerical_Game.cpp",
+                "${workspaceFolder}\\Memory_Game.cpp",
+                "${workspaceFolder}\\SUS_Game.cpp",
+                "${workspaceFolder}\\Misere_Game.cpp",
+                "${workspaceFolder}\\Diamond_Game.cpp",
+                "${workspaceFolder}\\FourInARow_Game.cpp",
+                "${workspaceFolder}\\FourByFour_Game.cpp",
+                "${workspaceFolder}\\Pyramid_Game.cpp",
+                "${workspaceFolder}\\FiveByFive_Game.cpp",
+                "${workspaceFolder}\\Word_Game.cpp",
+                "${workspaceFolder}\\Infinity_Game.cpp",
+                "-o",
+                "${workspaceFolder}\\games_gui.exe",
+                "-mwindows",
+                "-static"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
+            "detail": "Builds the Windows GUI from Games-Windows.cpp and game implementation files."
         }
     ],
     "version": "2.0.0"

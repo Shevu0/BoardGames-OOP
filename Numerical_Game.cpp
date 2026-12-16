@@ -222,3 +222,121 @@ std::optional<bgf::Move<int>> NumericalAIPlayer::choose_move() {
 
     return candidates[best_index];
 }
+
+// ==================== NumericalConsoleUI ====================
+
+NumericalConsoleUI::NumericalConsoleUI()
+    : bgf::ConsoleUI<int>(3) {
+}
+
+std::shared_ptr<bgf::Player<int>> NumericalConsoleUI::create_player(const std::string& label, int symbol) {
+    std::string name = prompt_player_name(label);
+    bgf::PlayerType type = prompt_player_type(label);
+
+    if (type == bgf::PlayerType::RANDOM) {
+        return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
+    }
+    if (type == bgf::PlayerType::AI) {
+        return std::make_shared<NumericalAIPlayer>(name, symbol);
+    }
+    return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
+}
+
+std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
+    std::array<std::shared_ptr<bgf::Player<int>>, 2> players;
+    players[0] = create_player("Player 1 (odd numbers)", 1);
+    players[1] = create_player("Player 2 (even numbers)", 2);
+    return players;
+}
+
+// The numbers this player can still use (right parity and not on the board yet)
+std::vector<int> NumericalConsoleUI::get_available_numbers(const bgf::Player<int>& player) const {
+    std::vector<int> numbers;
+    const bgf::Board<int>* board = player.get_board_ptr();
+
+    for (int number = 1; number <= 9; number++) {
+        if (number % 2 != player.get_symbol() % 2) {
+            continue;
+        }
+
+        bool used = false;
+        if (board != nullptr) {
+            for (int i = 0; i < board->get_rows(); i++) {
+                for (int j = 0; j < board->get_columns(); j++) {
+                    if (board->get_cell(i, j) == number) {
+                        used = true;
+                    }
+                }
+            }
+        }
+
+        if (!used) {
+            numbers.push_back(number);
+        }
+    }
+    return numbers;
+}
+
+std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
+    std::vector<int> available = get_available_numbers(player);
+
+    std::cout << "\n" << player.get_name() << ", your numbers: ";
+    for (int k = 0; k < (int)available.size(); k++) {
+        std::cout << available[k] << " ";
+    }
+    std::cout << "\nEnter row, column (0 to 2) and number: ";
+
+    int x, y, number;
+    while (true) {
+        if (!(std::cin >> x >> y >> number)) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid input. Enter three numbers: ";
+            continue;
+        }
+        if (x < 0 || x > 2 || y < 0 || y > 2) {
+            std::cout << "Row and column must be between 0 and 2. Try again: ";
+            continue;
+        }
+
+        bool allowed = false;
+        for (int k = 0; k < (int)available.size(); k++) {
+            if (available[k] == number) {
+                allowed = true;
+            }
+        }
+        if (!allowed) {
+            std::cout << "You cannot use " << number << ". Pick one of your numbers: ";
+            continue;
+        }
+        break;
+    }
+
+    return bgf::Move<int>(x, y, number);
+}
+
+// Same layout as ConsoleUI, but empty cells (0) are shown as blank
+void NumericalConsoleUI::display_board_matrix(const std::vector<std::vector<int>>& matrix) const {
+    int rows = (int)matrix.size();
+    int cols = (int)matrix[0].size();
+
+    std::cout << "\n    ";
+    for (int j = 0; j < cols; j++) {
+        std::cout << "  " << j << "  ";
+    }
+    std::cout << "\n   " << std::string(5 * cols, '-') << "\n";
+
+    for (int i = 0; i < rows; i++) {
+        std::cout << " " << i << " |";
+        for (int j = 0; j < cols; j++) {
+            if (matrix[i][j] == 0) {
+                std::cout << "    |";
+            }
+            else {
+                std::cout << "  " << matrix[i][j] << " |";
+            }
+        }
+        std::cout << "\n   " << std::string(5 * cols, '-') << "\n";
+    }
+    std::cout << std::endl;
+}

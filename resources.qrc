@@ -1,7 +1,0 @@
-<!DOCTYPE RCC>
-<RCC version="1.0">
-    <qresource prefix="/images">
-        <file alias="cairo_university.png">assets/cairo_university.png</file>
-        <file alias="fcai.png">assets/fcai.png</file>
-    </qresource>
-</RCC>

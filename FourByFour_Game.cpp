@@ -280,3 +280,59 @@ std::optional<bgf::Move<char>> FourByFourAIPlayer::choose_move() {
 
     return moves[best_index];
 }
+
+// =====================================================================
+//                          FourByFourConsoleUI
+// =====================================================================
+
+FourByFourConsoleUI::FourByFourConsoleUI()
+    : bgf::ConsoleUI<char>(3) {
+}
+
+// Create one player (asks for name and type)
+std::array<std::shared_ptr<bgf::Player<char>>, 2> FourByFourConsoleUI::setup_players() {
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
+    char symbols[2] = { 'X', 'O' };
+    std::string labels[2] = { "Player X", "Player O" };
+
+    for (int i = 0; i < 2; i++) {
+        std::string name = prompt_player_name(labels[i]);
+        bgf::PlayerType type = prompt_player_type(labels[i]);
+
+        if (type == bgf::PlayerType::RANDOM) {
+            players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbols[i]);
+        }
+        else if (type == bgf::PlayerType::AI) {
+            players[i] = std::make_shared<FourByFourAIPlayer>(name, symbols[i]);
+        }
+        else {
+            players[i] = std::make_shared<bgf::Player<char>>(name, symbols[i], bgf::PlayerType::HUMAN);
+        }
+    }
+    return players;
+}
+
+// Ask the human which token to move and where to put it.
+std::optional<bgf::Move<char>> FourByFourConsoleUI::get_human_move(const bgf::Player<char>& player) {
+    int from_x, from_y, to_x, to_y;
+
+    std::cout << "\n" << player.get_name() << " (" << player.get_symbol() << ")\n";
+
+    std::cout << "Token to move   - enter row and column (0 to 3): ";
+    while (!(std::cin >> from_x >> from_y)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Please enter two numbers: ";
+    }
+
+    std::cout << "Move it to      - enter row and column (0 to 3): ";
+    while (!(std::cin >> to_x >> to_y)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Please enter two numbers: ";
+    }
+
+    // The board checks if the move is legal.
+    // If not, the game engine prints "Invalid move. Try again."
+    return bgf::Move<char>(to_x, to_y, player.get_symbol(), from_x, from_y);
+}

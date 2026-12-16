@@ -188,3 +188,53 @@ std::optional<bgf::Move<char>> InfinityAIPlayer::choose_move() {
     }
     return moves[best_index];
 }
+
+// =====================================================================
+//                          InfinityConsoleUI
+// =====================================================================
+
+InfinityConsoleUI::InfinityConsoleUI()
+    : bgf::ConsoleUI<char>(3) {
+}
+
+// Ask for both players' names and types, then create them.
+std::array<std::shared_ptr<bgf::Player<char>>, 2> InfinityConsoleUI::setup_players() {
+    display_message("Infinity Tic-Tac-Toe: at most 6 marks stay on the board.\n"
+        "A lower-case mark (x / o) is the oldest one - it vanishes after the next move.");
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
+    char symbols[2] = { 'X', 'O' };
+    std::string labels[2] = { "Player X", "Player O" };
+
+    for (int i = 0; i < 2; i++) {
+        std::string name = prompt_player_name(labels[i]);
+        bgf::PlayerType type = prompt_player_type(labels[i]);
+
+        if (type == bgf::PlayerType::RANDOM) {
+            players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbols[i]);
+        }
+        else if (type == bgf::PlayerType::AI) {
+            players[i] = std::make_shared<InfinityAIPlayer>(name, symbols[i]);
+        }
+        else {
+            players[i] = std::make_shared<bgf::Player<char>>(name, symbols[i], bgf::PlayerType::HUMAN);
+        }
+    }
+    return players;
+}
+
+std::optional<bgf::Move<char>> InfinityConsoleUI::get_human_move(const bgf::Player<char>& player) {
+    int x, y;
+
+    std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
+        << "), enter row and column (0-2): ";
+
+    while (!(std::cin >> x >> y)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Please enter two numbers: ";
+    }
+
+    // The board checks the square; if it is invalid the engine asks again.
+    return bgf::Move<char>(x, y, player.get_symbol());
+}
