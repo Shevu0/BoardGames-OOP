@@ -256,7 +256,7 @@ const GameEntry GAMES[] = {
     { "Memory Tic-Tac-Toe", "Three in a row wins, but the marks are hidden. Remember them!", make<MemoryGui> },
     { "SUS", "Each S-U-S line you complete is one point. Most points wins.", make<SUSGui> },
     { "Misere Tic-Tac-Toe", "The player who makes three in a row LOSES.", make<SymbolGame<MisereBoard, MisereMinimaxPlayer>> },
-    { "Diamond Tic-Tac-Toe", "Make a line of 3 AND a line of 4 in different directions.", make<SymbolGame<DiamondBoard, DiamondMinimaxPlayer>> },
+    { "Diamond Tic-Tac-Toe", "25-square diamond: make a line of 3 AND a line of 4 in different directions.", make<SymbolGame<DiamondBoard, DiamondMinimaxPlayer>> },
     { "Four-in-a-row", "Click a column to drop your piece. Four in a row wins.", make<SymbolGame<FourInARowBoard, FourInARowAIPlayer>> },
     { "4x4 Tic-Tac-Toe", "Move your tokens one step (not diagonally). Three in a row wins.", make<FourByFourGui> },
     { "Pyramid Tic-Tac-Toe", "Three in a row wins.", make<SymbolGame<PyramidBoard, PyramidMinimaxPlayer>> },

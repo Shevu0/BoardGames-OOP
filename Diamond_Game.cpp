@@ -6,12 +6,13 @@
 
 // ============================ DiamondBoard ============================
 
-DiamondBoard::DiamondBoard() : bgf::Board<char>(5, 5, BLANK) {
-    // A cell is inside the diamond if its distance from the center (2,2) is <= 2.
-    // Everything else becomes a WALL so update_board() will refuse it.
-    for (int i = 0; i < 5; ++i)
-        for (int j = 0; j < 5; ++j)
-            if (std::abs(i - 2) + std::abs(j - 2) > 2) board[i][j] = WALL;
+DiamondBoard::DiamondBoard() : bgf::Board<char>(7, 7, BLANK) {
+    // The diamond is a 5x5 square turned 45 degrees, stored in a 7x7 array.
+    // Rows have 1,3,5,7,5,3,1 cells = 25 cells. The center is (3,3).
+    // A cell is inside if its distance from the center is <= 3, else it is a WALL.
+    for (int i = 0; i < 7; ++i)
+        for (int j = 0; j < 7; ++j)
+            if (std::abs(i - 3) + std::abs(j - 3) > 3) board[i][j] = WALL;
 }
 
 bool DiamondBoard::update_board(const bgf::Move<char>& move) {
@@ -35,8 +36,8 @@ bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
 // streak of symbol s found in that direction.
 int DiamondBoard::longest_run(char s, int dr, int dc) const {
     int best = 0;
-    for (int i = 0; i < 5; ++i) {
-        for (int j = 0; j < 5; ++j) {
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < columns; ++j) {
             int count = 0, r = i, c = j;
             while (in_bounds(r, c) && board[r][c] == s) {  // count forward from (i,j)
                 ++count;
@@ -68,7 +69,7 @@ bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
 }
 
 bool DiamondBoard::is_draw(const bgf::Player<char>& player) const {
-    return n_moves == 13 && !is_win(player);   // the diamond has 13 cells
+    return n_moves == 25 && !is_win(player);   // the diamond has 25 cells
 }
 
 std::unique_ptr<bgf::Board<char>> DiamondBoard::clone() const {
@@ -91,15 +92,21 @@ DiamondMinimaxPlayer::DiamondMinimaxPlayer(std::string name, char symbol)
 char DiamondMinimaxPlayer::other() const { return symbol == 'X' ? 'O' : 'X'; }
 
 // When we stop searching (depth limit) we still need a rough score.
-// A line of 4 is only possible in the middle row or middle column,
-// so owning cells there is good: +1 for each of mine, -1 for each of the opponent's.
+// A cell near the center is part of more lines, so it is worth more:
+// weight = 4 - distance from center (center = 4, edge = 1).
+// +weight for each of my cells, -weight for each of the opponent's.
+// The biggest possible total is 44, always less than a real win (100 - depth).
 int DiamondMinimaxPlayer::evaluate(const bgf::Board<char>& b) const {
     int score = 0;
-    for (int k = 0; k < 5; ++k) {
-        char row = b.get_cell(2, k), col = b.get_cell(k, 2);
-        if (row == symbol) ++score; else if (row == other()) --score;
-        if (col == symbol) ++score; else if (col == other()) --score;
-    }
+    for (int i = 0; i < 7; ++i)
+        for (int j = 0; j < 7; ++j) {
+            int dist = std::abs(i - 3) + std::abs(j - 3);
+            if (dist > 3) continue;              // wall, skip it
+            int w = 4 - dist;
+            char c = b.get_cell(i, j);
+            if (c == symbol) score += w;
+            else if (c == other()) score -= w;
+        }
     return score;
 }
 
@@ -139,7 +146,8 @@ std::optional<bgf::Move<char>> DiamondMinimaxPlayer::choose_move() {
 
     for (const auto& m : sim->get_valid_moves(symbol)) {
         sim->update_board(m);
-        int score = minimax(*sim, 1, false, -1000, 1000);
+        // pass best as alpha: a move that can't beat it is cut early (faster on 25 cells)
+        int score = minimax(*sim, 1, false, best, 1000);
         sim->undo_move(m);
         if (score > best) { best = score; bestMove = m; }
     }
@@ -167,11 +175,11 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_player
 std::optional<bgf::Move<char>> DiamondConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
-              << "), enter row and column (0 to 4): ";
-    while (!(std::cin >> x >> y) || x < 0 || x > 4 || y < 0 || y > 4) {
+              << "), enter row and column (0 to 6): ";
+    while (!(std::cin >> x >> y) || x < 0 || x > 6 || y < 0 || y > 6) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Enter two numbers between 0 and 4: ";
+        std::cout << "Invalid input. Enter two numbers between 0 and 6: ";
     }
     // if the cell is '#' or taken, the engine says "Invalid move" and asks again
     return bgf::Move<char>(x, y, player.get_symbol());

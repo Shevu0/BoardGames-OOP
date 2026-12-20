@@ -1,17 +1,11 @@
 #pragma once
 // ======================================================================
 //  Diamond Tic-Tac-Toe  (Game #6)
-//  Board: 5x5 grid, but only the diamond-shaped cells are playable:
-//
-//              (0,2)
-//        (1,1) (1,2) (1,3)
-//  (2,0) (2,1) (2,2) (2,3) (2,4)
-//        (3,1) (3,2) (3,3)
-//              (4,2)
-//
+//  Board: a 5x5 square turned 45 degrees, stored in a 7x7 array.
+//  Only the diamond-shaped cells are playable (rows of 1,3,5,7,5,3,1):
 //  Win: at the same time have a line of 3 AND a line of 4 of your symbol,
 //       in two DIFFERENT directions (they may share one cell).
-//  Draw: all 13 cells filled and nobody won.
+//  Draw: all 25 cells filled and nobody won.
 // ======================================================================
 #include "BoardGame_Framework.h"
 #include <array>
@@ -42,7 +36,7 @@ public:
 // Smart AI: minimax with alpha-beta pruning and a depth limit
 class DiamondMinimaxPlayer : public bgf::Player<char> {
 private:
-    static constexpr int MAX_DEPTH = 5;   // how many moves ahead the AI looks
+    static constexpr int MAX_DEPTH = 3;   // how many moves ahead the AI looks (25 cells -> keep it small)
     char other() const;
     int evaluate(const bgf::Board<char>& b) const;   // guess for unfinished boards
     int minimax(bgf::Board<char>& b, int depth, bool myTurn, int alpha, int beta) const;
