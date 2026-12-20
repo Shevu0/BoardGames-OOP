@@ -312,6 +312,54 @@ void SetInsideSize(HWND hwnd, int width, int height) {
         SWP_NOMOVE | SWP_NOZORDER);
 }
 
+// Window style: normal window with minimize and maximize buttons (size not draggable)
+const DWORD WINDOW_STYLE = WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME;
+
+// Remember the size of the content, then fit the window around it
+void SetContentSize(HWND hwnd, int width, int height) {
+    SetPropA(hwnd, "contentW", (HANDLE)(INT_PTR)width);
+    SetPropA(hwnd, "contentH", (HANDLE)(INT_PTR)height);
+    SetInsideSize(hwnd, width, height);
+}
+
+BOOL CALLBACK MoveChild(HWND child, LPARAM lParam) {
+    POINT* delta = (POINT*)lParam;
+    RECT rect;
+    GetWindowRect(child, &rect);
+    MapWindowPoints(nullptr, GetParent(child), (POINT*)&rect, 2);
+    SetWindowPos(child, nullptr, rect.left + delta->x, rect.top + delta->y, 0, 0,
+        SWP_NOSIZE | SWP_NOZORDER);
+    return TRUE;
+}
+
+// Keep the controls in the middle when the window is maximized or restored
+void CenterContent(HWND hwnd) {
+    int width = (int)(INT_PTR)GetPropA(hwnd, "contentW");
+    int height = (int)(INT_PTR)GetPropA(hwnd, "contentH");
+    if (width == 0 || height == 0) return;   // controls not created yet
+
+    RECT client;
+    GetClientRect(hwnd, &client);
+    int newX = std::max(0, (int)(client.right - width) / 2);
+    int newY = std::max(0, (int)(client.bottom - height) / 2);
+    int oldX = (int)(INT_PTR)GetPropA(hwnd, "offsetX");
+    int oldY = (int)(INT_PTR)GetPropA(hwnd, "offsetY");
+    if (newX == oldX && newY == oldY) return;
+
+    POINT delta = { newX - oldX, newY - oldY };
+    EnumChildWindows(hwnd, MoveChild, (LPARAM)&delta);
+    SetPropA(hwnd, "offsetX", (HANDLE)(INT_PTR)newX);
+    SetPropA(hwnd, "offsetY", (HANDLE)(INT_PTR)newY);
+    InvalidateRect(hwnd, nullptr, TRUE);
+}
+
+void RemoveContentProps(HWND hwnd) {
+    RemovePropA(hwnd, "contentW");
+    RemovePropA(hwnd, "contentH");
+    RemovePropA(hwnd, "offsetX");
+    RemovePropA(hwnd, "offsetY");
+}
+
 // =====================================================================
 //                             Game window
 // =====================================================================
@@ -395,7 +443,7 @@ void CreateGameControls(HWND hwnd) {
     }
     bottom += ((int)labels.size() + 12) / 13 * 40;
 
-    SetInsideSize(hwnd, WINDOW_WIDTH, bottom + 10);
+    SetContentSize(hwnd, WINDOW_WIDTH, bottom + 10);
 }
 
 // Clicked a square: human move first, then the computer (if any) answers
@@ -446,8 +494,14 @@ LRESULT CALLBACK GameWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
 
     if (msg == WM_CTLCOLORSTATIC) return (LRESULT)GetStockObject(WHITE_BRUSH);   // white labels
 
+    if (msg == WM_SIZE) {
+        CenterContent(hwnd);
+        return 0;
+    }
+
     if (msg == WM_DESTROY) {
         // Closing a game goes back to the menu
+        RemoveContentProps(hwnd);
         g_cells.clear();
         g_picks.clear();
         DeleteObject(g_bigFont);
@@ -488,7 +542,7 @@ LRESULT CALLBACK MenuWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             AddControl(hwnd, "BUTTON", GAMES[i].title, 0,
                 20 + (i % 3) * 175, 145 + (i / 3) * 60, 170, 50, ID_GAME + i, g_textFont);
         }
-        SetInsideSize(hwnd, WINDOW_WIDTH, 145 + (GAME_COUNT + 2) / 3 * 60 + 10);
+        SetContentSize(hwnd, WINDOW_WIDTH, 145 + (GAME_COUNT + 2) / 3 * 60 + 10);
         return 0;
     }
 
@@ -500,10 +554,10 @@ LRESULT CALLBACK MenuWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             GetWindowRect(hwnd, &place);
 
             HWND game = CreateWindowA("GameWindow", GAMES[g_gameIndex].title,
-                WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
-                place.left, place.top, 100, 100,
+                WINDOW_STYLE, place.left, place.top, 100, 100,
                 nullptr, nullptr, GetModuleHandleA(nullptr), nullptr);
-            ShowWindow(game, SW_SHOW);
+            // If the menu is maximized, open the game maximized too
+            ShowWindow(game, IsZoomed(hwnd) ? SW_MAXIMIZE : SW_SHOW);
             ShowWindow(hwnd, SW_HIDE);
         }
         return 0;
@@ -511,7 +565,13 @@ LRESULT CALLBACK MenuWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
 
     if (msg == WM_CTLCOLORSTATIC) return (LRESULT)GetStockObject(WHITE_BRUSH);
 
+    if (msg == WM_SIZE) {
+        CenterContent(hwnd);
+        return 0;
+    }
+
     if (msg == WM_DESTROY) {
+        RemoveContentProps(hwnd);
         PostQuitMessage(0);
         return 0;
     }
@@ -536,7 +596,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
     RegisterClassA(&wc);
 
     g_menuWindow = CreateWindowA("MenuWindow", "FCAI Board Games",
-        WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
+        WINDOW_STYLE,
         CW_USEDEFAULT, CW_USEDEFAULT, 100, 100,
         nullptr, nullptr, hInstance, nullptr);
     ShowWindow(g_menuWindow, nCmdShow);
