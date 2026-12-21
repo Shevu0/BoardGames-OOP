@@ -287,6 +287,17 @@ HWND g_statusText;
 HWND g_infoText;
 HFONT g_textFont, g_titleFont, g_bigFont;
 
+// Background color of every window - change the RGB values to change it
+const COLORREF BACKGROUND_COLOR = RGB(225, 235, 245);   // light blue
+HBRUSH g_backgroundBrush = CreateSolidBrush(BACKGROUND_COLOR);
+
+// Paint labels (and the corners around buttons) with the background color
+LRESULT PaintControlBackground(WPARAM wParam) {
+    HDC dc = (HDC)wParam;
+    SetBkColor(dc, BACKGROUND_COLOR);
+    return (LRESULT)g_backgroundBrush;
+}
+
 int g_gameIndex = 0;
 std::unique_ptr<GuiGame> g_game;
 
@@ -492,7 +503,7 @@ LRESULT CALLBACK GameWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         return 0;
     }
 
-    if (msg == WM_CTLCOLORSTATIC) return (LRESULT)GetStockObject(WHITE_BRUSH);   // white labels
+    if (msg == WM_CTLCOLORSTATIC || msg == WM_CTLCOLORBTN) return PaintControlBackground(wParam);
 
     if (msg == WM_SIZE) {
         CenterContent(hwnd);
@@ -563,7 +574,7 @@ LRESULT CALLBACK MenuWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         return 0;
     }
 
-    if (msg == WM_CTLCOLORSTATIC) return (LRESULT)GetStockObject(WHITE_BRUSH);
+    if (msg == WM_CTLCOLORSTATIC || msg == WM_CTLCOLORBTN) return PaintControlBackground(wParam);
 
     if (msg == WM_SIZE) {
         CenterContent(hwnd);
@@ -585,7 +596,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
     WNDCLASSA wc = {};
     wc.hInstance = hInstance;
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    wc.hbrBackground = g_backgroundBrush;
 
     wc.lpfnWndProc = MenuWindowProc;
     wc.lpszClassName = "MenuWindow";
